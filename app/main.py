@@ -4,6 +4,9 @@ import shutil
 
 from app.services.pdf_service import extract_text_from_pdf
 
+from pydantic import BaseModel
+from app.services.rag_service import SalaryRAG
+
 app = FastAPI(title="Personal Salary RAG",
               description="RAG chatbot for personal salary documents",version="1.0.0")
 
@@ -33,3 +36,15 @@ async def upload_document(file: UploadFile = File(...)):
         "text_length": len(extracted_text),
         "text": extracted_text
     }
+
+rag = SalaryRAG()
+
+class ChatRequest(BaseModel):
+    question: str
+
+@app.post("/chat")
+async def chat(request: ChatRequest):
+
+    result = rag.ask(request.question)
+
+    return result

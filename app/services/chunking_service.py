@@ -7,10 +7,8 @@ def create_chunks(text: str, chunk_size: int = 500, overlap: int = 50):
         end = start + chunk_size
 
         chunk = text[start:end].strip() # Extract the chunk and remove leading/trailing whitespace
-
         if chunk:
             chunks.append(chunk) # Add the chunk to the list if it's not empty
-
         start += chunk_size - overlap # Move the start position forward by the chunk size minus the overlap
 
     return chunks

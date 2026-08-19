@@ -8,12 +8,13 @@ def extract_text_from_pdf(pdf_path : str ) -> str:
     Args:
         pdf_path (str): The path to the PDF file."""
 
-    doc = fitz.open(pdf_path)
+    doc = fitz.open(pdf_path) # Open the PDF file using PyMuPDF (fitz)
     extracted_text = []
-    for page in doc:
-        text = page.get_text()
-        extracted_text.append(text)
+    for page in doc: # Loop through each page in the PDF document
+        text = page.get_text() # Extract the text from the current page
+        extracted_text.append(text) # Add the extracted text to the list of extracted text
     doc.close()
 
-    return "\n".join(extracted_text)
+    return "\n".join(extracted_text) # Join the extracted text from all pages 
+                                        #into a single string and return it
         
