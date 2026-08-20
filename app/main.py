@@ -41,10 +41,22 @@ rag = SalaryRAG()
 
 class ChatRequest(BaseModel):
     question: str
+    month: str | None = None
+    year: int | None = None
 
 @app.post("/chat")
 async def chat(request: ChatRequest):
 
-    result = rag.ask(request.question)
+    result = rag.ask(
+        question = request.question,
+        month=request.month,
+        year=request.year
+        )
 
     return result
+
+@app.post("/documents/reindex")
+async def reindex_documents():
+    global rag
+    rag = SalaryRAG()
+    return {"message": "All salary documents reindexed successfully"}

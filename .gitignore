@@ -1,4 +1,5 @@
+data/documents/
+data/vector_store/
+.env
 venv/
 __pycache__/
-*.pyc
-documents/

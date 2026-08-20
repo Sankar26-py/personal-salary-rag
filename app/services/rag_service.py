@@ -1,47 +1,114 @@
+from pathlib import Path
+
 from app.services.pdf_service import extract_text_from_pdf
 from app.services.chunking_service import create_chunks
 from app.services.embedding_service import create_embeddings
 from app.services.vector_store import VectorStore
+from app.services.metadata_service import extract_salary_metadata
 from app.services.llm_service import generate_answer
-from pathlib import Path
 
-#DOCUMENT_DIR = Path("data/documents")
-PDF_PATH = "data/documents/April_2026.pdf"
+
+DOCUMENT_DIR = Path("data/documents")
 
 
 class SalaryRAG:
 
     def __init__(self):
+        self.vector_store = None
+        self.initialize_vector_store()
 
-        # Extract PDF text
-        text = extract_text_from_pdf(PDF_PATH)
-        # Create chunks
-        self.chunks = create_chunks(text)
-        # Create embeddings
-        embeddings = create_embeddings(self.chunks)
-        # Create FAISS index
+    def initialize_vector_store(self):
+
+        documents = list(DOCUMENT_DIR.glob("*.pdf"))
+
+        if not documents:
+            print("No salary documents found.")
+            return
+
+        all_chunks = []
+        all_metadata = []
+
+        for pdf_path in documents:
+
+            print(f"Processing: {pdf_path.name}")
+
+            text = extract_text_from_pdf(str(pdf_path))
+            chunks = create_chunks(text)
+            salary_metadata = extract_salary_metadata(pdf_path.name,text)
+
+            for chunk in chunks:
+                all_chunks.append(chunk)
+                all_metadata.append(
+                    {
+                        "text": chunk,
+                        "source": pdf_path.name,
+                        "month": salary_metadata["month"],
+                        "year": salary_metadata["year"]
+                    }
+                )
+
+        embeddings = create_embeddings(all_chunks)
+
         dimension = embeddings.shape[1]
-
         self.vector_store = VectorStore(dimension)
-        self.vector_store.add_embeddings(embeddings)
 
-    def ask(self, question: str):
+        # Only add documents if the indX empty
+        if self.vector_store.index.ntotal == 0:
+            self.vector_store.add_embeddings(embeddings,all_metadata)
+        print(f"Loaded {self.vector_store.index.ntotal} chunks.")
 
-        # Convert question into embedding
+    def ask(self,question: str,month: str | None = None,year: int | None = None):
+
+        if self.vector_store is None:
+            return {
+                "answer": "No salary documents are available.",
+                "sources": []
+            }
+
         query_embedding = create_embeddings([question])
-        # Retrieve relevant chunks
-        distances, indices = self.vector_store.search(query_embedding,top_k=3)
+
+        distances, indices = self.vector_store.search(query_embedding,top_k=10)
 
         retrieved_chunks = []
-        for index in indices[0]:
-            retrieved_chunks.append(self.chunks[index])
+        sources = []
+
+        for index in indices:
+            metadata = self.vector_store.metadata[index]
+
+            # Metadata filtering
+            if month:
+                if metadata["month"] != month:
+                    continue
+            if year:
+                if metadata["year"] != year:
+                    continue
+
+            retrieved_chunks.append(metadata["text"])
+
+            sources.append(
+                {
+                    "source": metadata["source"],
+                    "month": metadata["month"],
+                    "year": metadata["year"]
+                }
+            )
+
+        if not retrieved_chunks:
+
+            return {
+                "answer": (
+                    "I couldn't find that information "
+                    "in your salary documents."
+                ),
+                "sources": []
+            }
+
         context = "\n\n".join(retrieved_chunks)
 
-        # Generate ans
         answer = generate_answer(question,context)
 
         return {
             "question": question,
             "answer": answer,
-            "sources": retrieved_chunks
+            "sources": sources
         }
