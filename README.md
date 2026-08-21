@@ -592,8 +592,3 @@ FAISS • RAG • Sentence Transformers • Ollama
 ## 📄 License
 
 This project is intended for personal learning and portfolio purposes.
-
-```
-
-One small suggestion: **keep the README public, but keep your actual payslips and `metadata.json` private**. Your `.gitignore` setup is especially important for this project.
-```
