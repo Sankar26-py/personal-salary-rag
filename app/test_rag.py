@@ -3,7 +3,7 @@ from app.services.rag_service import SalaryRAG
 
 rag = SalaryRAG()
 
-question = "What was my April 2026 salary?"
+question = "What was my May 2026 salary?"
 
 result = rag.ask(question)
 

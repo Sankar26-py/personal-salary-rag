@@ -8,6 +8,8 @@ from app.services.pdf_service import extract_text_from_pdf
 from app.services.rag_service import SalaryRAG
 from app.services.query_service import extract_query_metadata
 
+from app.services.llm_service import generate_answer
+
 app = FastAPI(title="Personal Salary RAG",
               description="RAG chatbot for personal salary documents",version="1.0.0")
 
@@ -57,14 +59,56 @@ class ChatRequest(BaseModel):
 
 @app.post("/chat")
 async def chat(request: ChatRequest):
-    query_metadata = extract_query_metadata(request.question)
-    result = rag.ask(
-        question=request.question,
-        month=query_metadata["month"],
-        year=query_metadata["year"]
-    )
 
-    return result
+    question = request.question
+    query_metadata = extract_query_metadata(question)
+
+    month = query_metadata["month"]
+    year = query_metadata["year"]
+
+    # print("Query metadata:")
+    # print(query_metadata)
+
+    retrieved_documents = rag.retrieve(
+        question=question,
+        month=month,
+        year=year)
+    
+    # Build context for LLM
+    context_parts = []
+
+    for document in retrieved_documents:
+
+        context_parts.append(
+            f"""
+            SOURCE: {document["source"]}
+            MONTH: {document["month"]}
+            YEAR: {document["year"]}
+
+            CONTENT:
+            {document["text"]}
+            """)
+
+    context = "\n\n".join(context_parts)
+
+    #print("\n================ LLM CONTEXT ================\n")
+    #print(context)
+    #print("\n==============================================\n")
+
+    answer = generate_answer(question=question,context=context)
+
+    return {
+        "question": question,
+        "answer": answer,
+        "sources": [
+            {
+                "source": document["source"],
+                "month": document["month"],
+                "year": document["year"]
+            }
+            for document in retrieved_documents
+        ]
+    }
 
 # @app.post("/documents/reindex")
 # async def reindex_documents():

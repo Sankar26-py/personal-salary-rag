@@ -52,3 +52,5 @@ class VectorStore:
         self.index = faiss.IndexFlatL2(dimension)
         self.metadata = []
         self.save()
+
+   

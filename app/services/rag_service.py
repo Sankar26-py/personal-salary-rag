@@ -99,28 +99,80 @@ class SalaryRAG:
         self.vector_store.reset(dimension)
         # Add ALL current documents
         self.vector_store.add_embeddings(embeddings,all_metadata)
-        
+
         print(f"Indexed {len(documents)} documents")
         print(f"Indexed {len(all_chunks)} chunks")
 
-    def ask(self,question: str,month: str | None = None,year: int | None = None):
+    # def ask(self,question: str,month: str | None = None,year: int | None = None):
 
-        if self.vector_store is None:
-            return {
-                "answer": "No salary documents are available.",
-                "sources": []
-            }
+    #     if self.vector_store is None:
+    #         return {
+    #             "answer": "No salary documents are available.",
+    #             "sources": []
+    #         }
 
+    #     query_embedding = create_embeddings([question])
+
+    #     distances, indices = self.vector_store.search(query_embedding,top_k=10)
+
+    #     retrieved_chunks = []
+    #     sources = []
+
+    #     for index in indices:
+    #         metadata = self.vector_store.metadata[index]
+
+    #         # Metadata filtering
+    #         if month:
+    #             if metadata["month"] != month:
+    #                 continue
+    #         if year:
+    #             if metadata["year"] != year:
+    #                 continue
+
+    #         retrieved_chunks.append(metadata["text"])
+
+    #         sources.append(
+    #             {
+    #                 "source": metadata["source"],
+    #                 "month": metadata["month"],
+    #                 "year": metadata["year"]
+    #             }
+    #         )
+
+    #     if not retrieved_chunks:
+
+    #         return {
+    #             "answer": (
+    #                 "I couldn't find that information "
+    #                 "in your salary documents."
+    #             ),
+    #             "sources": []
+    #         }
+
+    #     context = "\n\n".join(retrieved_chunks)
+
+    #     answer = generate_answer(question,context)
+
+    #     return {
+    #         "question": question,
+    #         "answer": answer,
+    #         "sources": sources
+    #     }
+
+    def retrieve(self,question: str,month: str | None = None,year: int | None = None):
+
+        if not self.vector_store:
+            return []
+
+        # Createquestion embedding
         query_embedding = create_embeddings([question])
+        # Retrieve many candidates
+        distances, indices = (self.vector_store.search(query_embedding,top_k=50))
 
-        distances, indices = self.vector_store.search(query_embedding,top_k=10)
+        candidates = []
+        for position, index in enumerate(indices):
 
-        retrieved_chunks = []
-        sources = []
-
-        for index in indices:
-            metadata = self.vector_store.metadata[index]
-
+            metadata = (self.vector_store.metadata[index])
             # Metadata filtering
             if month:
                 if metadata["month"] != month:
@@ -128,33 +180,34 @@ class SalaryRAG:
             if year:
                 if metadata["year"] != year:
                     continue
-
-            retrieved_chunks.append(metadata["text"])
-
-            sources.append(
+            candidates.append(
                 {
-                    "source": metadata["source"],
-                    "month": metadata["month"],
-                    "year": metadata["year"]
+                    "metadata": metadata,
+                    "distance": float(
+                        distances[position]
+                    )
                 }
             )
 
-        if not retrieved_chunks:
+        # If month/year specified, use all matching chunks
+        if month or year:
+            # Sort by FAISS similarity
+            candidates.sort(key=lambda item: item["distance"])
+        else:
+            candidates.sort(key=lambda item: item["distance"])
+        # Keep top relevant chunks
+        candidates = candidates[:8]
+        results = []
+        for item in candidates:
+            metadata = item["metadata"]
+            # print("\n================ RETRIEVED CHUNK ================")
+            # print("Source:",metadata["source"])
+            # print("Month:",metadata["month"])
+            # print("Year:",metadata["year"])
+            # print("Distance:",item["distance"])
+            # print("Text:")
+            # print(metadata["text"])
+            # print("===================================================\n")
 
-            return {
-                "answer": (
-                    "I couldn't find that information "
-                    "in your salary documents."
-                ),
-                "sources": []
-            }
-
-        context = "\n\n".join(retrieved_chunks)
-
-        answer = generate_answer(question,context)
-
-        return {
-            "question": question,
-            "answer": answer,
-            "sources": sources
-        }
+            results.append(metadata)
+        return results
