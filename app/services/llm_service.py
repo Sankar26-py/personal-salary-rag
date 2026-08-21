@@ -1,28 +1,28 @@
 from ollama import chat #type: ignore
 
-
 MODEL_NAME = "llama3.2"
 
-
-def generate_answer(question: str, context: str) -> str:
-
+def generate_answer(question: str,context: str) -> str:
     prompt = f"""
     You are a personal salary assistant.
 
-    Answer the user's question ONLY using the information
-    provided in the context.
+    Your job is to answer questions about the user's salary
+    documents.
 
-    If the answer cannot be found in the context,
-    say:
+    RULES:
 
-    "I couldn't able tofind that information in your salary documents."
+    1. Answer ONLY using the provided context.
+    2. Never invent salary amounts.
+    3. Never guess missing information.
+    4. If the answer is not available in the context,say that you could not find it.
+    5. Keep the answer concise.
+    6. Mention the relevant month when available.
 
-    Do not guess.
-    Do not invent salary amounts.
+    CONTEXT:{context}
 
-    Context:{context}
+    QUESTION:{question}
 
-    Question:{question}
+    ANSWER:
     """
 
     response = chat(

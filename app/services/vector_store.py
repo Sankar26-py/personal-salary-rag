@@ -29,7 +29,6 @@ class VectorStore:
 
         embeddings = np.asarray(embeddings,dtype="float32") # Convert the query embedding to a NumPy 
                                                                     #array of type float32
-
         self.index.add(embeddings)
         self.metadata.extend(metadata)
         self.save()
@@ -38,16 +37,18 @@ class VectorStore:
 
         query_embedding = np.asarray(query_embedding,dtype="float32") # Convert the query embedding to a NumPy 
                                                                     #array of type float32
-
         if self.index.ntotal == 0:
             return [], []
-
         top_k = min(top_k,self.index.ntotal)
         distances, indices = self.index.search(query_embedding,top_k)
         return distances[0], indices[0]
 
     def save(self):
-
         faiss.write_index(self.index,str(self.index_path))
         with self.metadata_path.open("w",encoding="utf-8") as file:
             json.dump(self.metadata,file,indent=4,ensure_ascii=False)
+
+    def reset(self, dimension: int):
+        self.index = faiss.IndexFlatL2(dimension)
+        self.metadata = []
+        self.save()

@@ -17,21 +17,60 @@ class SalaryRAG:
         self.vector_store = None
         self.initialize_vector_store()
 
+    # def initialize_vector_store(self):
+
+    #     documents = list(DOCUMENT_DIR.glob("*.pdf"))
+
+    #     if not documents:
+    #         print("No salary documents found.")
+    #         return
+
+    #     all_chunks = []
+    #     all_metadata = []
+
+    #     for pdf_path in documents:
+
+    #         print(f"Processing: {pdf_path.name}")
+
+    #         text = extract_text_from_pdf(str(pdf_path))
+    #         chunks = create_chunks(text)
+    #         salary_metadata = extract_salary_metadata(pdf_path.name,text)
+
+    #         for chunk in chunks:
+    #             all_chunks.append(chunk)
+    #             all_metadata.append(
+    #                 {
+    #                     "text": chunk,
+    #                     "source": pdf_path.name,
+    #                     "month": salary_metadata["month"],
+    #                     "year": salary_metadata["year"]
+    #                 }
+    #             )
+
+    #     embeddings = create_embeddings(all_chunks)
+
+    #     dimension = embeddings.shape[1]
+    #     self.vector_store = VectorStore(dimension)
+    #     #self.vector_store.reset(dimension)
+    #     #self.vector_store.add_embeddings(embeddings, all_metadata)
+
+    #     # Only add documents if the indX empty
+    #     if self.vector_store.index.ntotal == 0:
+    #         self.vector_store.add_embeddings(embeddings,all_metadata)
+    #     print(f"Loaded {self.vector_store.index.ntotal} chunks.")
+
     def initialize_vector_store(self):
 
         documents = list(DOCUMENT_DIR.glob("*.pdf"))
-
         if not documents:
             print("No salary documents found.")
             return
 
         all_chunks = []
         all_metadata = []
-
         for pdf_path in documents:
 
             print(f"Processing: {pdf_path.name}")
-
             text = extract_text_from_pdf(str(pdf_path))
             chunks = create_chunks(text)
             salary_metadata = extract_salary_metadata(pdf_path.name,text)
@@ -47,15 +86,22 @@ class SalaryRAG:
                     }
                 )
 
+        if not all_chunks:
+            print("No text found in salary documents.")
+            return
+
         embeddings = create_embeddings(all_chunks)
-
         dimension = embeddings.shape[1]
-        self.vector_store = VectorStore(dimension)
 
-        # Only add documents if the indX empty
-        if self.vector_store.index.ntotal == 0:
-            self.vector_store.add_embeddings(embeddings,all_metadata)
-        print(f"Loaded {self.vector_store.index.ntotal} chunks.")
+        # Create a completely fresh vector store
+        self.vector_store = VectorStore(dimension)
+        # Clear old FAISS data
+        self.vector_store.reset(dimension)
+        # Add ALL current documents
+        self.vector_store.add_embeddings(embeddings,all_metadata)
+        
+        print(f"Indexed {len(documents)} documents")
+        print(f"Indexed {len(all_chunks)} chunks")
 
     def ask(self,question: str,month: str | None = None,year: int | None = None):
 
