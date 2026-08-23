@@ -34,7 +34,6 @@ same shared RAG service layer.
 -   🌐 Flask REST API
 -   💬 Flask-based chatbot UI
 -   📚 FastAPI Swagger/OpenAPI documentation
--   🧪 Testable service-based architecture
 
 ------------------------------------------------------------------------
 
@@ -177,8 +176,6 @@ personal-salary-rag/
 │   └── vector_store/
 │       ├── salary.index
 │       └── metadata.json
-│
-├── tests/
 │
 ├── .gitignore
 ├── requirements.txt
@@ -677,25 +674,6 @@ non-sensitive configuration.
 
 ------------------------------------------------------------------------
 
-# 🧪 Testing
-
-Run tests with:
-
-``` bash
-pytest
-```
-
-The service-based architecture makes individual components easier to
-test, including:
-
--   Query metadata extraction
--   Month detection
--   Year detection
--   PDF processing
--   RAG retrieval
-
-------------------------------------------------------------------------
-
 # 🧠 Why FAISS + metadata.json?
 
 This project intentionally uses local file-based vector storage instead
@@ -737,7 +715,7 @@ Best for:
 Run:
 
 ``` bash
-uvicorn app.fastapi_app:app --reload
+python -m uvicorn app.fastapi_app:app --reload
 ```
 
 ### Flask
