@@ -5,7 +5,7 @@ from flask import Flask,request,jsonify,render_template #type: ignore
 from app.services.pdf_service import extract_text_from_pdf
 from app.services.rag_service import SalaryRAG
 from app.services.query_service import extract_query_metadata
-from app.services.llm_service import generate_answer
+from app.services.llm_service import generate_answer,get_available_models
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -72,52 +72,50 @@ def upload_document():
 def chat_endpoint():
 
     data = request.get_json(silent=True)
-
     if not data:
         return jsonify({"error": ("JSON request body is required")}), 400
-
+    
     question = data.get("question")
-
     if not question:
         return jsonify({"error": "Question is required"}), 400
+
+    model_key = data.get("model","qwen")
+
+    if model_key not in get_available_models():
+        return jsonify({
+            "error": (f"Invalid model: {model_key}"),
+            "available_models":list(get_available_models().keys())}), 400
 
     query_metadata = (extract_query_metadata(question))
 
     month = query_metadata["month"]
     year = query_metadata["year"]
-
-    print("Query metadata:",query_metadata)
+    print( "Query metadata:",query_metadata)
 
     retrieved_documents = (
         rag.retrieve(
             question=question,
             month=month,
             year=year
-        ))
+        )
+    )
 
     context_parts = []
-
-    for document in (retrieved_documents):
-
+    for document in retrieved_documents:
+        text = document["text"][:2000]
         context_parts.append(
             f"""
             SOURCE: {document["source"]}
-
             MONTH: {document["month"]}
-
             YEAR: {document["year"]}
-
-            CONTENT:
-
-            {document["text"]}
-            """
-        )
+            CONTENT:{text}""")
 
     context = "\n\n".join(context_parts)
 
     answer = generate_answer(
         question=question,
-        context=context
+        context=context,
+        model_key=model_key
     )
 
     sources = [
@@ -131,6 +129,7 @@ def chat_endpoint():
 
     return jsonify({
         "question": question,
+        "model": (get_available_models()[model_key]),
         "answer": answer,
         "sources": sources
     })
@@ -151,6 +150,10 @@ def debug_document(month,year):
         "chunk_count": len(chunks),
         "chunks": chunks
     })
+
+@app.route("/models",methods=["GET"])
+def models():
+    return jsonify({"models": get_available_models()})
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1",port=8000,debug=True)

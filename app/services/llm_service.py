@@ -1,8 +1,20 @@
 from ollama import chat
 
-MODEL_NAME = "llama3.2:latest"
+AVAILABLE_MODELS = {
+    
+    "llama": "llama3.2:latest",
+    "phi": "phi4-mini:latest",
+    "gemma": "gemma3:4b",
+} #"qwen": "qwen3:4b",
 
-def generate_answer(question: str,context: str) -> str:
+def get_available_models():
+    return AVAILABLE_MODELS
+
+def generate_answer(question: str,context: str,model_key: str = "llama") -> str:
+
+    model_name = AVAILABLE_MODELS.get(model_key,AVAILABLE_MODELS["llama"])
+
+    #print(f"Using LLM model: {model_name}")
 
     prompt = f"""
     You are a personal salary assistant.
@@ -36,14 +48,14 @@ def generate_answer(question: str,context: str) -> str:
     """
 
     response = chat(
-        model=MODEL_NAME,
+        model=model_name,
         messages=[
             {
                 "role": "user",
                 "content": prompt
             }
-        ]
-    )
+        ],options={"num_ctx": 4096,"temperature": 0}
+    )#,options={"num_ctx": 4096,"temperature": 0}
 
     return response["message"]["content"].strip()
 

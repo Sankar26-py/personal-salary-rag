@@ -45,21 +45,17 @@ class SalaryRAG:
             print("No text chunks found.")
             return
 
-        # Create embeddings
         embeddings = (create_embeddings(all_chunks))
         dimension = (embeddings.shape[1])
 
-        # Create fresh vector stor
         self.vector_store = (VectorStore(dimension))
         self.vector_store.reset(dimension)
 
-        # Store embeddings
         self.vector_store.add_embeddings(embeddings,all_metadata)
 
         print(f"Indexed {len(documents)} documents")
         print(f"Indexed {len(all_chunks)} chunks")
 
-    # RETRIEVE
     def retrieve(self,question: str,month: str | None = None,year: int | None = None):
 
         if not self.vector_store:
@@ -72,9 +68,7 @@ class SalaryRAG:
         candidates = []
 
         # Metadata filtering
-
         for position, index in enumerate(indices):
-
             if index < 0:
                 continue
 
@@ -100,24 +94,21 @@ class SalaryRAG:
         candidates.sort(key=lambda item:item["distance"])
 
         # Return top chunks
-
         candidates = candidates[:8]
+        #candidates = candidates[:4]
         results = []
         for item in candidates:
             metadata = item["metadata"]
-            print("\n================ RETRIEVED CHUNK ================")
-            print("Source:",metadata["source"])
-            print("Month:",metadata["month"])
-            print("Year:",metadata["year"])
-            print("Distance:",item["distance"])
-            print("Text:")
-            print(metadata["text"])
-            print("==========================================")
-
+            # print("\n================ RETRIEVED CHUNK ================")
+            # print("Source:",metadata["source"])
+            # print("Month:",metadata["month"])
+            # print("Year:",metadata["year"])
+            # print("Distance:",item["distance"])
+            # print("Text:")
+            # print(metadata["text"])
+            # print("==========================================")
             results.append(metadata)
         return results
-
-    # GET DOCUMENT CHUNKS
 
     def get_document_chunks(self,month: str,year: int):
 
