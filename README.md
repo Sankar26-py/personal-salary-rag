@@ -191,8 +191,6 @@ personal-salary-rag/
 │       ├── salary.index
 │       └── metadata.json
 │
-├── tests/
-│
 ├── .gitignore
 ├── requirements.txt
 └── README.md
@@ -359,7 +357,7 @@ After successful upload, the UI displays the uploaded filename and indexed chunk
 From the project root:
 
 ```bash
-uvicorn app.fastapi_app:app --reload
+python -m uvicorn app.fastapi_app:app --reload
 ```
 
 API:
