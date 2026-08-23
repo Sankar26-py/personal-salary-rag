@@ -287,7 +287,7 @@ initialized or when documents are uploaded through the API.
 From the project root:
 
 ``` bash
-uvicorn app.fastapi_app:app --reload
+python -m uvicorn app.fastapi_app:app --reload
 ```
 
 API:
