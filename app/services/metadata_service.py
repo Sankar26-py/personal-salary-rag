@@ -30,12 +30,14 @@ def extract_salary_metadata(filename: str, text: str):
 
     combined_text = f"{filename} {text}".lower()
     month = None
+    year = None
     for key, value in MONTHS.items():
         if re.search(rf"\b{key}\b", combined_text):
             month = value
             break
     year_match = re.search(r"\b(20\d{2})\b",combined_text)
-    year = (int(year_match.group(1)) if year_match else None)
+    if year_match:
+        year = (int(year_match.group(1)) if year_match else None)
 
     return {
         "month": month,

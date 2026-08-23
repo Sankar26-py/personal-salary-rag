@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <metaname="viewport"content="width=device-width, initial-scale=1.0>
+        <title>Personal Salary Assistant</title>
+        <link rel="stylesheet"href="{{ url_for('static', filename='css/style.css' ) }}">
+</head>
+
+<body>
+    <div class="app">
+        <header class="header">
+            <div class="header-left">
+                <div class="logo">
+                    ₹
+                </div>
+                <div>
+                    <h1>
+                        Personal Salary Assistant
+                    </h1>
+                    <p>
+                        Ask questions about your payslips
+                    </p>
+                </div>
+            </div>
+            <div class="status">
+                <span class="status-dot"></span>
+                Online
+            </div>
+        </header>
+        <main id="chat-container" class="chat-container">
+            <div class="message assistant">
+                <div class="avatar">
+                    AI
+                </div>
+                <div class="message-content">
+                    <div class="message-name">
+                        Salary Assistant
+                    </div>
+                    <div class="bubble">
+                        Hi! 👋
+                        <br><br>
+                        I can answer questions
+                        about your salary documents.
+                        <br><br>
+                        Try asking:
+                        <ul>
+                            <li>
+                                What was my April salary?
+                            </li>
+                            <li>
+                                What was my basic salary in May?
+                            </li>
+                            <li>
+                                How much was deducted in June?
+                            </li>
+                            <li>
+                                Compare my April and July salary.
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer class="input-area">
+            <div class="input-wrapper">
+                <input type="text" id="question" placeholder="Ask about your salary..." autocomplete="off">
+                <button id="send-button"> ➤ </button>
+            </div>
+            <p class="disclaimer"> Answers are based only on your uploaded salary documents.</p>
+        </footer>
+    </div>
+    <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+</body>
+
+</html>
