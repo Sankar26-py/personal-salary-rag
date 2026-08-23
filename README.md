@@ -331,6 +331,77 @@ The Flask implementation serves:
 
 ------------------------------------------------------------------------
 
+------------------------------------------------------------------------
+
+# 📤 Upload Salary PDFs from the Chatbot UI
+
+The Flask chatbot UI also supports uploading salary PDFs directly from
+the browser.
+
+Click:
+
+``` text
+📎 Upload Salary PDF
+```
+
+Select a salary PDF and the application will send it to:
+
+``` http
+POST /documents/upload
+```
+
+The uploaded document is then processed through the RAG pipeline:
+
+``` text
+Salary PDF
+    ↓
+Text Extraction
+    ↓
+Chunking
+    ↓
+Embeddings
+    ↓
+FAISS Index
+    ↓
+Metadata
+```
+
+After successful processing, the UI displays the uploaded filename and
+the number of indexed chunks.
+
+This means salary documents do not need to be uploaded manually through
+Postman when using the Flask chatbot UI.
+
+### Upload API
+
+The upload endpoint accepts:
+
+``` http
+POST /documents/upload
+```
+
+with `multipart/form-data`.
+
+Field:
+
+``` text
+file = April_2026.pdf
+```
+
+### Important
+
+Opening `/documents/upload` directly in a browser sends a `GET` request,
+while the endpoint requires `POST`. Use the chatbot's **Upload Salary
+PDF** button, Postman, or `curl` to upload a document.
+
+Example using `curl`:
+
+``` bash
+curl -X POST http://127.0.0.1:8000/documents/upload -F "file=@April_2026.pdf"
+```
+
+------------------------------------------------------------------------
+
 # 🔌 API Endpoints
 
 Both FastAPI and Flask expose the core API functionality.
