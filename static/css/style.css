@@ -429,3 +429,50 @@ button:disabled {
         display: none;
     }
 }
+
+.upload-area {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    margin-bottom: 10px;
+}
+
+
+.upload-button {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    padding: 8px 14px;
+
+    border: 1px solid #d1d5db;
+
+    border-radius: 8px;
+
+    background: #f9fafb;
+
+    color: #374151;
+
+    font-size: 13px;
+
+    cursor: pointer;
+}
+
+
+.upload-button:hover {
+
+    background: #f3f4f6;
+}
+
+
+#upload-status {
+
+    font-size: 12px;
+
+    color: #6b7280;
+}

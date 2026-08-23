@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <metaname="viewport"content="width=device-width, initial-scale=1.0>
         <title>Personal Salary Assistant</title>
-        <link rel="stylesheet"href="{{ url_for('static', filename='css/style.css' ) }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css' ) }}">
 </head>
 
 <body>
@@ -64,14 +64,18 @@
             </div>
         </main>
         <footer class="input-area">
+            <div class="upload-area">
+                <label for="pdf-file" class="upload-button">📎 Upload Salary PDF</label>
+                <input type="file" id="pdf-file" accept=".pdf" hidden>
+                <span id="upload-status"></span>
+            </div>
             <div class="input-wrapper">
                 <input type="text" id="question" placeholder="Ask about your salary..." autocomplete="off">
                 <button id="send-button"> ➤ </button>
             </div>
-            <p class="disclaimer"> Answers are based only on your uploaded salary documents.</p>
+            <p class="disclaimer">Answers are based only on your uploaded salary documents.</p>
         </footer>
     </div>
     <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
 </body>
-
 </html>

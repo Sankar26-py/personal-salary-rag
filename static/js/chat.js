@@ -403,3 +403,95 @@ function scrollToBottom() {
     chatContainer.scrollTop =
         chatContainer.scrollHeight;
 }
+
+const pdfFile =
+    document.getElementById(
+        "pdf-file"
+    );
+
+const uploadStatus =
+    document.getElementById(
+        "upload-status"
+    );
+
+
+pdfFile.addEventListener(
+    "change",
+    async function () {
+
+        const file = pdfFile.files[0];
+
+        if (!file) {
+            return;
+        }
+
+
+        if (
+            !file.name
+                .toLowerCase()
+                .endsWith(".pdf")
+        ) {
+
+            uploadStatus.textContent =
+                "Please select a PDF file.";
+
+            return;
+        }
+
+
+        uploadStatus.textContent =
+            "Uploading and indexing...";
+
+
+        const formData =
+            new FormData();
+
+        formData.append(
+            "file",
+            file
+        );
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "/documents/upload",
+                    {
+                        method: "POST",
+
+                        body: formData
+                    }
+                );
+
+
+            const data =
+                await response.json();
+
+
+            if (!response.ok) {
+
+                uploadStatus.textContent =
+                    data.error ||
+                    "Upload failed.";
+
+                return;
+            }
+
+
+            uploadStatus.textContent =
+                `${data.filename} uploaded successfully. ${data.indexed_chunks} chunks indexed.`;
+
+        }
+
+        catch (error) {
+
+            console.error(error);
+
+            uploadStatus.textContent =
+                "Unable to upload file.";
+
+        }
+
+    }
+);
