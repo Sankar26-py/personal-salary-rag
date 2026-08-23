@@ -122,7 +122,7 @@ Chat UI
 ------------------------------------------------------------------------
 
 ## 🛠️ Tech Stack
-
+``` text
   Technology              Purpose
   ----------------------- --------------------------------------
   Python                  Programming language
@@ -137,7 +137,7 @@ Chat UI
   Uvicorn                 FastAPI ASGI server
   HTML/CSS/JavaScript     Chatbot frontend
   Git                     Version control
-
+```
 ------------------------------------------------------------------------
 
 ## 📂 Project Structure
